@@ -81,7 +81,11 @@ class SanaesenciaViewModel : ViewModel() {
             rut = rut.trim(),
             phone = phone.trim(),
             role = role,
-            detail = if (role == RoleType.PACIENTE) "Cliente Registrado por Admin" else "Administrador del Centro"
+            detail = when (role) {
+                RoleType.PACIENTE -> "Cliente Registrado por Admin"
+                RoleType.TERAPEUTA -> "Terapeuta / Profesional del Centro"
+                RoleType.ADMINISTRACION -> "Administrador del Centro"
+            }
         )
         SanaesenciaRepository.addUser(newUser)
         return true
@@ -98,7 +102,11 @@ class SanaesenciaViewModel : ViewModel() {
             rut = rut.trim(),
             phone = phone.trim(),
             role = role,
-            detail = if (role == RoleType.PACIENTE) "Cliente Actualizado" else "Administrador del Centro",
+            detail = when (role) {
+                RoleType.PACIENTE -> "Cliente Actualizado"
+                RoleType.TERAPEUTA -> "Terapeuta Actualizado"
+                RoleType.ADMINISTRACION -> "Administrador del Centro"
+            },
             profileImageUri = imageToUse
         )
         SanaesenciaRepository.updateUser(originalEmail, updatedUser)

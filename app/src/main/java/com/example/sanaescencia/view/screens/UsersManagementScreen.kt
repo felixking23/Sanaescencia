@@ -141,6 +141,11 @@ fun UsersManagementScreen(
                         label = { Text("Clientes") }
                     )
                     FilterChip(
+                        selected = selectedRoleFilter == RoleType.TERAPEUTA,
+                        onClick = { selectedRoleFilter = RoleType.TERAPEUTA },
+                        label = { Text("Terapeutas") }
+                    )
+                    FilterChip(
                         selected = selectedRoleFilter == RoleType.ADMINISTRACION,
                         onClick = { selectedRoleFilter = RoleType.ADMINISTRACION },
                         label = { Text("Admins") }
@@ -245,6 +250,7 @@ fun UsersManagementScreen(
                                         Text(
                                             text = when (user.role) {
                                                 RoleType.ADMINISTRACION -> "Admin"
+                                                RoleType.TERAPEUTA -> "Terapeuta"
                                                 RoleType.PACIENTE -> "Cliente"
                                             },
                                             fontSize = 13.sp,
@@ -361,7 +367,11 @@ fun UsersManagementScreen(
                             .size(80.dp)
                             .clip(CircleShape)
                             .background(
-                                if (user.role == RoleType.PACIENTE) Color(0xFFE8F5E9) else Color(0xFFEDE7F6)
+                                when (user.role) {
+                                    RoleType.PACIENTE -> Color(0xFFE8F5E9)
+                                    RoleType.TERAPEUTA -> Color(0xFFE0F7FA)
+                                    RoleType.ADMINISTRACION -> Color(0xFFEDE7F6)
+                                }
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -374,9 +384,17 @@ fun UsersManagementScreen(
                             )
                         } else {
                             Icon(
-                                imageVector = if (user.role == RoleType.PACIENTE) Icons.Default.Person else Icons.Default.AdminPanelSettings,
+                                imageVector = when (user.role) {
+                                    RoleType.PACIENTE -> Icons.Default.Person
+                                    RoleType.TERAPEUTA -> Icons.Default.MedicalServices
+                                    RoleType.ADMINISTRACION -> Icons.Default.AdminPanelSettings
+                                },
                                 contentDescription = null,
-                                tint = if (user.role == RoleType.PACIENTE) Color(0xFF2E7D32) else Color(0xFF512DA8),
+                                tint = when (user.role) {
+                                    RoleType.PACIENTE -> Color(0xFF2E7D32)
+                                    RoleType.TERAPEUTA -> Color(0xFF00796B)
+                                    RoleType.ADMINISTRACION -> Color(0xFF512DA8)
+                                },
                                 modifier = Modifier.size(46.dp)
                             )
                         }
@@ -432,7 +450,11 @@ fun UsersManagementScreen(
                             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
                             UserDetailItem(
-                                icon = if (user.role == RoleType.ADMINISTRACION) Icons.Default.AdminPanelSettings else Icons.Default.AccountCircle,
+                                icon = when (user.role) {
+                                    RoleType.PACIENTE -> Icons.Default.Person
+                                    RoleType.TERAPEUTA -> Icons.Default.MedicalServices
+                                    RoleType.ADMINISTRACION -> Icons.Default.AdminPanelSettings
+                                },
                                 label = "Rol",
                                 value = user.role.displayName
                             )

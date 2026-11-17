@@ -66,7 +66,7 @@ fun CatalogScreen(viewModel: SanaesenciaViewModel = viewModel()) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Catálogo de Prestaciones e Insumos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("Catálogo", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text(
                         if (isAdmin) "Modo Administrador: Gestión de Catálogo" else "Centralización de servicios terapéuticos y catálogo natural",
                         style = MaterialTheme.typography.bodyMedium,

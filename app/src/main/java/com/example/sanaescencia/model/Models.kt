@@ -7,6 +7,7 @@ import java.io.ByteArrayOutputStream
 
 enum class RoleType(val displayName: String, val description: String) {
     PACIENTE("Cliente / Paciente", "Explora el catálogo de productos, terapias y agenda sus atenciones"),
+    TERAPEUTA("Terapeuta / Profesional", "Atiende consultas clínicas, gestiona fichas y atenciones"),
     ADMINISTRACION("Administrador", "Gestiona el catálogo, la ocupación de los 8 boxes y alertas de deserción")
 }
 

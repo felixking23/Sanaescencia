@@ -138,6 +138,7 @@ fun ProfileScreen(
                         Icon(
                             imageVector = when (currentUser?.role) {
                                 RoleType.PACIENTE -> Icons.Default.Person
+                                RoleType.TERAPEUTA -> Icons.Default.MedicalServices
                                 RoleType.ADMINISTRACION -> Icons.Default.AdminPanelSettings
                                 null -> Icons.Default.AccountCircle
                             },
@@ -260,7 +261,11 @@ fun ProfileScreen(
                                 shape = RoundedCornerShape(10.dp)
                             ) {
                                 Icon(
-                                    imageVector = if (role == RoleType.PACIENTE) Icons.Default.Person else Icons.Default.AdminPanelSettings,
+                                    imageVector = when (role) {
+                                        RoleType.PACIENTE -> Icons.Default.Person
+                                        RoleType.TERAPEUTA -> Icons.Default.MedicalServices
+                                        RoleType.ADMINISTRACION -> Icons.Default.AdminPanelSettings
+                                    },
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp)
                                 )

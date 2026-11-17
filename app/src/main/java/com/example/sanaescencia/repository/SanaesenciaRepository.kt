@@ -26,6 +26,15 @@ object SanaesenciaRepository {
             phone = "+56 9 8765 4321",
             role = RoleType.PACIENTE,
             detail = "Cliente / Paciente Activo"
+        ),
+        AuthUser(
+            email = "terapeuta@sanaescencia.cl",
+            passwordHash = "123456",
+            name = "Dra. Camila Soto",
+            rut = "16.732.810-4",
+            phone = "+56 9 5555 4444",
+            role = RoleType.TERAPEUTA,
+            detail = "Especialista en Psicología Infanto-Juvenil"
         )
 
     )

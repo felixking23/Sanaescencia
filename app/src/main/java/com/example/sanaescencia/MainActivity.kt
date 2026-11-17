@@ -37,9 +37,7 @@ enum class NavTarget(val title: String, val icon: ImageVector) {
     INICIO("Inicio", Icons.Default.Home),
     CATALOGO("Catálogo", Icons.Default.Storefront),
     USUARIOS("Usuarios", Icons.Default.Group),
-    PERFIL("Perfil", Icons.Default.Person),
-    CARRITO("Carrito",Icons.Default.ShoppingCart);
-
+    PERFIL("Perfil", Icons.Default.Person)
 }
 
 @Composable
@@ -52,9 +50,6 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
     var isCreatingUserAdmin by remember { mutableStateOf(false) }
     var isEditingUserAdmin by remember { mutableStateOf(false) }
     var isEditingOwnProfile by remember { mutableStateOf(false) }
-
-    var currentScreen2 by remember { mutableStateOf(NavTarget.CARRITO) }
-    var estaAlmacenando by remember { mutableStateOf(false) }
 
     if (currentUser == null) {
         var isRegistering by remember { mutableStateOf(false) }
@@ -82,6 +77,7 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                     viewModel.quickLogin(role)
                     currentScreen = when (role) {
                         RoleType.PACIENTE -> NavTarget.INICIO
+                        RoleType.TERAPEUTA -> NavTarget.INICIO
                         RoleType.ADMINISTRACION -> NavTarget.PERFIL
                     }
                 },
@@ -102,8 +98,8 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                         isEditingOwnProfile = false
                         currentScreen = when (role) {
                             RoleType.PACIENTE -> NavTarget.INICIO
+                            RoleType.TERAPEUTA -> NavTarget.INICIO
                             RoleType.ADMINISTRACION -> NavTarget.PERFIL
-
                         }
                     },
                     onLogout = {
@@ -120,7 +116,8 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                     NavigationBar {
                         val userRole = currentUser?.role ?: RoleType.PACIENTE
                         val availableTabs = when (userRole) {
-                            RoleType.PACIENTE -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.PERFIL, NavTarget.CARRITO)
+                            RoleType.PACIENTE -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.PERFIL)
+                            RoleType.TERAPEUTA -> listOf(NavTarget.INICIO, NavTarget.PERFIL)
                             RoleType.ADMINISTRACION -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.USUARIOS, NavTarget.PERFIL)
                         }
 
@@ -135,9 +132,6 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                                     }
                                     if (tab != NavTarget.PERFIL) {
                                         isEditingOwnProfile = false
-                                    }
-                                    if (tab != NavTarget.CARRITO){
-                                        estaAlmacenando = false
                                     }
                                 },
                                 icon = { Icon(tab.icon, contentDescription = tab.title) },
@@ -156,8 +150,7 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                 when (currentScreen) {
                     NavTarget.INICIO -> HomeScreen(
                         currentUser = currentUser,
-                        onNavigateToCatalog = { currentScreen = NavTarget.CATALOGO },
-                        onNavigateToCarrito = { currentScreen2 = NavTarget.CARRITO }
+                        onNavigateToCatalog = { currentScreen = NavTarget.CATALOGO }
                     )
 
                     NavTarget.CATALOGO -> CatalogScreen()
@@ -186,6 +179,7 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                             isEditingOwnProfile = false
                             currentScreen = when (role) {
                                 RoleType.PACIENTE -> NavTarget.INICIO
+                                RoleType.TERAPEUTA -> NavTarget.INICIO
                                 RoleType.ADMINISTRACION -> NavTarget.PERFIL
                             }
                         },
@@ -197,20 +191,13 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                             viewModel.updateUser(originalEmail, name, rut, email, phone, password, role, imageUri)
                         },
                         isEditingProfile = isEditingOwnProfile,
-                        onEditingProfileChanged = { isEditingOwnProfile = it },
-
+                        onEditingProfileChanged = { isEditingOwnProfile = it }
                     )
-
-                    NavTarget.CARRITO -> CarritoScreen(
-                        viewModel = viewModel,
-                        isNotEmpty = { value.isNotEmpty() }
-                    )
-                }
-
-                    }
                 }
             }
         }
+    }
+}
 
 
 

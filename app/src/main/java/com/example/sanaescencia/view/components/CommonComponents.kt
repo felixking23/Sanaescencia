@@ -58,6 +58,7 @@ fun TopRoleBar(
                         Icon(
                             imageVector = when (user.role) {
                                 RoleType.PACIENTE -> Icons.Default.Person
+                                RoleType.TERAPEUTA -> Icons.Default.MedicalServices
                                 RoleType.ADMINISTRACION -> Icons.Default.AdminPanelSettings
                             },
                             contentDescription = null,
@@ -94,6 +95,7 @@ fun TopRoleBar(
                                 Icon(
                                     imageVector = when (role) {
                                         RoleType.PACIENTE -> Icons.Default.Person
+                                        RoleType.TERAPEUTA -> Icons.Default.MedicalServices
                                         RoleType.ADMINISTRACION -> Icons.Default.AdminPanelSettings
                                     },
                                     contentDescription = null

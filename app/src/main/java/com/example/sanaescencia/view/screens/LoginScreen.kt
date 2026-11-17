@@ -230,6 +230,21 @@ fun LoginScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                // Demo Terapeuta
+                DemoUserItem(
+                    title = "Terapeuta / Profesional",
+                    email = "terapeuta@sanaescencia.cl",
+                    roleName = "Dra. Camila Soto",
+                    icon = Icons.Default.MedicalServices,
+                    onClick = {
+                        email = "terapeuta@sanaescencia.cl"
+                        password = "123456"
+                        onQuickLogin(RoleType.TERAPEUTA)
+                    }
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
                 // Demo Administrador
                 DemoUserItem(
                     title = "Administrador",
