@@ -4,7 +4,7 @@ Solución móvil desarrollada para nuestro cliente, el Centro Integrativo Sanaes
 
 ## Integrantes
 - Tomás Octavio Acuña Maldonado
-- Felipe Olguín
+- Felipe Andrés Olguín Medina
 
 ## Arquitectura y Tecnologías
 - **Lenguaje:** Kotlin
