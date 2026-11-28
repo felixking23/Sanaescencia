@@ -24,7 +24,8 @@ fun AdminDashboardScreen(
     boxes: List<BoxStatus>,
     patientContinuityList: List<PatientContinuity>,
     onSendPromotion: (String) -> Unit,
-    onUpdateBox: (BoxStatus) -> Unit
+    onUpdateBox: (BoxStatus) -> Unit,
+    onNavigateToPosts: () -> Unit = {}
 ) {
     val occupiedBoxesCount = boxes.count { it.isOccupied }
     val occupancyPercentage = if (boxes.isNotEmpty()) (occupiedBoxesCount * 100) / boxes.size else 0
@@ -88,6 +89,21 @@ fun AdminDashboardScreen(
                     Text(">21 días sin sesión", style = MaterialTheme.typography.bodySmall)
                 }
             }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = onNavigateToPosts,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+        ) {
+            Icon(Icons.Default.Article, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Gestión de Comunicados y Noticias", fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(24.dp))
