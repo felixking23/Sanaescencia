@@ -212,6 +212,22 @@ object SanaesenciaRepository {
         _therapistSchedules.value = current
     }
 
+    // Días Laborales Asignados por Terapeuta (Email -> Lista de Días)
+    private val _therapistWorkingDays = MutableStateFlow<Map<String, List<String>>>(
+        mapOf(
+            "terapeuta@sanaescencia.cl" to listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes"),
+            "roberto.silva@sanaescencia.cl" to listOf("Lunes", "Miércoles", "Viernes"),
+            "javiera.morales@sanaescencia.cl" to listOf("Martes", "Jueves", "Sábado")
+        )
+    )
+    val therapistWorkingDays: StateFlow<Map<String, List<String>>> = _therapistWorkingDays.asStateFlow()
+
+    fun updateTherapistWorkingDays(email: String, days: List<String>) {
+        val current = _therapistWorkingDays.value.toMutableMap()
+        current[email] = days
+        _therapistWorkingDays.value = current
+    }
+
     private val _cartItems = MutableStateFlow<Map<String, Int>>(emptyMap())
     val cartItems: StateFlow<Map<String, Int>> = _cartItems.asStateFlow()
 

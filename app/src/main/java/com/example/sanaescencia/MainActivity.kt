@@ -54,6 +54,7 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
     val loginError by viewModel.loginError.collectAsState()
     val users by viewModel.users.collectAsState()
     val therapistSchedules by viewModel.therapistSchedules.collectAsState()
+    val therapistWorkingDays by viewModel.therapistWorkingDays.collectAsState()
 
     var currentScreen by remember { mutableStateOf(NavTarget.INICIO) }
     var isCreatingUserAdmin by remember { mutableStateOf(false) }
@@ -167,8 +168,12 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                     NavTarget.HORAS -> AdminHoursScreen(
                         therapists = users,
                         therapistSchedules = therapistSchedules,
+                        therapistWorkingDays = therapistWorkingDays,
                         onUpdateSchedule = { email, slots ->
                             viewModel.updateTherapistSchedule(email, slots)
+                        },
+                        onUpdateWorkingDays = { email, days ->
+                            viewModel.updateTherapistWorkingDays(email, days)
                         }
                     )
 
