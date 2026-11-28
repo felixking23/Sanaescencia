@@ -56,6 +56,7 @@ enum class AppointmentModality(val label: String) {
 
 enum class AppointmentStatus(val label: String) {
     AGENDADA("Agendada"),
+    CONFIRMADA("Confirmada"),
     COMPLETADA("Completada"),
     CANCELADA("Cancelada")
 }
@@ -71,6 +72,7 @@ data class Appointment(
     val modality: AppointmentModality,
     val boxNumber: Int? = null,
     val status: AppointmentStatus = AppointmentStatus.AGENDADA,
+    val appointmentTimestamp: Long = 0L,
     val notes: String = ""
 )
 

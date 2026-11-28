@@ -155,6 +155,30 @@ object SanaesenciaRepository {
         }
     }
 
+    fun cancelAppointment(appointmentId: String) {
+        val current = _appointments.value.map { appt ->
+            if (appt.id == appointmentId) {
+                appt.copy(status = AppointmentStatus.CANCELADA)
+            } else appt
+        }
+        _appointments.value = current
+
+        val cancelledAppt = _appointments.value.find { it.id == appointmentId }
+        if (cancelledAppt != null && cancelledAppt.modality == AppointmentModality.PRESENCIA_LOS_VILOS && cancelledAppt.boxNumber != null) {
+            val updatedBoxes = _boxes.value.map { box ->
+                if (box.boxNumber == cancelledAppt.boxNumber && box.currentPatient == cancelledAppt.patientName) {
+                    box.copy(
+                        isOccupied = false,
+                        assignedSpecialty = null,
+                        currentPatient = null,
+                        nextSchedule = "Disponible"
+                    )
+                } else box
+            }
+            _boxes.value = updatedBoxes
+        }
+    }
+
     fun sendDesertionPromotion(patientId: String) {
         val updatedPatients = _patientContinuityList.value.map { patient ->
             if (patient.patientId == patientId) {
@@ -235,5 +259,11 @@ object SanaesenciaRepository {
 
     fun deleteSpecialty(specialtyId: String) {
         _specialties.value = _specialties.value.filter { it.id != specialtyId }
+    }
+
+    fun updateBox(updatedBox: BoxStatus) {
+        _boxes.value = _boxes.value.map { box ->
+            if (box.boxNumber == updatedBox.boxNumber) updatedBox else box
+        }
     }
 }
