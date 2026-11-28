@@ -147,11 +147,15 @@ class SanaesenciaViewModel : ViewModel() {
         date: String,
         timeSlot: String,
         modality: AppointmentModality,
-        boxNumber: Int?
+        boxNumber: Int?,
+        appointmentTimestamp: Long = 0L
     ) {
         val user = _currentUser.value
         val patientName = user?.name ?: "Paciente Invitado"
         val patientEmail = user?.email ?: "contacto@paciente.cl"
+
+        val now = System.currentTimeMillis()
+        val isWithin12Hours = appointmentTimestamp > 0 && (appointmentTimestamp - now) <= 12 * 3600 * 1000L
 
         val newAppt = Appointment(
             id = "appt_${System.currentTimeMillis()}",
@@ -163,9 +167,14 @@ class SanaesenciaViewModel : ViewModel() {
             timeSlot = timeSlot,
             modality = modality,
             boxNumber = if (modality == AppointmentModality.PRESENCIA_LOS_VILOS) boxNumber ?: 1 else null,
-            status = AppointmentStatus.AGENDADA
+            status = if (isWithin12Hours) AppointmentStatus.CONFIRMADA else AppointmentStatus.AGENDADA,
+            appointmentTimestamp = appointmentTimestamp
         )
         SanaesenciaRepository.addAppointment(newAppt)
+    }
+
+    fun cancelAppointment(appointmentId: String) {
+        SanaesenciaRepository.cancelAppointment(appointmentId)
     }
 
     fun sendPromotionToPatient(patientId: String) {
@@ -247,6 +256,10 @@ class SanaesenciaViewModel : ViewModel() {
 
     fun deleteSpecialty(specialtyId: String) {
         SanaesenciaRepository.deleteSpecialty(specialtyId)
+    }
+
+    fun updateBox(box: BoxStatus) {
+        SanaesenciaRepository.updateBox(box)
     }
 
 

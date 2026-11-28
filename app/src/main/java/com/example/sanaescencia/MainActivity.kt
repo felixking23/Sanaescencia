@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sanaescencia.model.RoleType
+import com.example.sanaescencia.model.Specialty
 import com.example.sanaescencia.viewmodel.SanaesenciaViewModel
 import com.example.sanaescencia.view.components.TopRoleBar
 import com.example.sanaescencia.view.screens.*
@@ -53,10 +54,15 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
     val currentUser by viewModel.currentUser.collectAsState()
     val loginError by viewModel.loginError.collectAsState()
     val users by viewModel.users.collectAsState()
+    val appointments by viewModel.appointments.collectAsState()
+    val boxes by viewModel.boxes.collectAsState()
+    val patientContinuityList by viewModel.patientContinuityList.collectAsState()
     val therapistSchedules by viewModel.therapistSchedules.collectAsState()
     val therapistWorkingDays by viewModel.therapistWorkingDays.collectAsState()
 
     var currentScreen by remember { mutableStateOf(NavTarget.INICIO) }
+    var isBookingWizardOpen by remember { mutableStateOf(false) }
+    var activeBookingSpecialty by remember { mutableStateOf<Specialty?>(null) }
     var isCreatingUserAdmin by remember { mutableStateOf(false) }
     var isEditingUserAdmin by remember { mutableStateOf(false) }
     var isEditingOwnProfile by remember { mutableStateOf(false) }
@@ -85,10 +91,11 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                 },
                 onQuickLogin = { role ->
                     viewModel.quickLogin(role)
+                    isBookingWizardOpen = false
                     currentScreen = when (role) {
                         RoleType.PACIENTE -> NavTarget.INICIO
                         RoleType.TERAPEUTA -> NavTarget.INICIO
-                        RoleType.ADMINISTRACION -> NavTarget.PERFIL
+                        RoleType.ADMINISTRACION -> NavTarget.INICIO
                     }
                 },
                 onNavigateToRegister = {
@@ -105,14 +112,18 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                     currentUser = currentUser,
                     onSwitchRole = { role ->
                         viewModel.switchRole(role)
+                        isBookingWizardOpen = false
+                        activeBookingSpecialty = null
                         isEditingOwnProfile = false
                         currentScreen = when (role) {
                             RoleType.PACIENTE -> NavTarget.INICIO
                             RoleType.TERAPEUTA -> NavTarget.INICIO
-                            RoleType.ADMINISTRACION -> NavTarget.PERFIL
+                            RoleType.ADMINISTRACION -> NavTarget.INICIO
                         }
                     },
                     onLogout = {
+                        isBookingWizardOpen = false
+                        activeBookingSpecialty = null
                         isEditingOwnProfile = false
                         viewModel.logout()
                     }
@@ -126,7 +137,7 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                     NavigationBar {
                         val userRole = currentUser?.role ?: RoleType.PACIENTE
                         val availableTabs = when (userRole) {
-                            RoleType.PACIENTE -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.PERFIL)
+                            RoleType.PACIENTE -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.HORAS, NavTarget.PERFIL)
                             RoleType.TERAPEUTA -> listOf(NavTarget.INICIO, NavTarget.PERFIL)
                             RoleType.ADMINISTRACION -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.HORAS, NavTarget.USUARIOS, NavTarget.PERFIL)
                         }
@@ -136,6 +147,8 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                                 selected = currentScreen == tab,
                                 onClick = {
                                     currentScreen = tab
+                                    isBookingWizardOpen = false
+                                    activeBookingSpecialty = null
                                     if (tab != NavTarget.USUARIOS) {
                                         isCreatingUserAdmin = false
                                         isEditingUserAdmin = false
@@ -158,24 +171,64 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                     .padding(innerPadding)
             ) {
                 when (currentScreen) {
-                    NavTarget.INICIO -> HomeScreen(
-                        currentUser = currentUser,
-                        onNavigateToCatalog = { currentScreen = NavTarget.CATALOGO }
-                    )
+                    NavTarget.INICIO -> {
+                        if (currentUser?.role == RoleType.ADMINISTRACION) {
+                            AdminDashboardScreen(
+                                boxes = boxes,
+                                patientContinuityList = patientContinuityList,
+                                onSendPromotion = { patientId -> viewModel.sendPromotionToPatient(patientId) },
+                                onUpdateBox = { box -> viewModel.updateBox(box) }
+                            )
+                        } else {
+                            HomeScreen(
+                                currentUser = currentUser,
+                                appointments = appointments,
+                                onNavigateToCatalog = { currentScreen = NavTarget.CATALOGO }
+                            )
+                        }
+                    }
 
                     NavTarget.CATALOGO -> CatalogScreen()
 
-                    NavTarget.HORAS -> AdminHoursScreen(
-                        therapists = users,
-                        therapistSchedules = therapistSchedules,
-                        therapistWorkingDays = therapistWorkingDays,
-                        onUpdateSchedule = { email, slots ->
-                            viewModel.updateTherapistSchedule(email, slots)
-                        },
-                        onUpdateWorkingDays = { email, days ->
-                            viewModel.updateTherapistWorkingDays(email, days)
+                    NavTarget.HORAS -> {
+                        if (currentUser?.role == RoleType.ADMINISTRACION) {
+                            AdminHoursScreen(
+                                therapists = users,
+                                therapistSchedules = therapistSchedules,
+                                therapistWorkingDays = therapistWorkingDays,
+                                onUpdateSchedule = { email, slots ->
+                                    viewModel.updateTherapistSchedule(email, slots)
+                                },
+                                onUpdateWorkingDays = { email, days ->
+                                    viewModel.updateTherapistWorkingDays(email, days)
+                                }
+                            )
+                        } else {
+                            if (isBookingWizardOpen) {
+                                BookingScreen(
+                                    preselectedSpecialty = activeBookingSpecialty,
+                                    boxes = boxes,
+                                    onBookSuccess = { specialty, date, timeSlot, modality, boxNumber, timestamp ->
+                                        viewModel.bookAppointment(specialty, date, timeSlot, modality, boxNumber, timestamp)
+                                        isBookingWizardOpen = false
+                                        activeBookingSpecialty = null
+                                    }
+                                )
+                            } else {
+                                HorasScreen(
+                                    currentUser = currentUser,
+                                    appointments = appointments,
+                                    onStartBooking = {
+                                        activeBookingSpecialty = null
+                                        isBookingWizardOpen = true
+                                    },
+                                    onCancelAppointment = { apptId ->
+                                        viewModel.cancelAppointment(apptId)
+                                    }
+                                )
+                            }
                         }
-                    )
+                    }
 
                     NavTarget.USUARIOS -> UsersManagementScreen(
                         users = users,
@@ -198,14 +251,18 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                         currentUser = currentUser,
                         onSwitchRole = { role ->
                             viewModel.switchRole(role)
+                            isBookingWizardOpen = false
+                            activeBookingSpecialty = null
                             isEditingOwnProfile = false
                             currentScreen = when (role) {
                                 RoleType.PACIENTE -> NavTarget.INICIO
                                 RoleType.TERAPEUTA -> NavTarget.INICIO
-                                RoleType.ADMINISTRACION -> NavTarget.PERFIL
+                                RoleType.ADMINISTRACION -> NavTarget.INICIO
                             }
                         },
                         onLogout = {
+                            isBookingWizardOpen = false
+                            activeBookingSpecialty = null
                             isEditingOwnProfile = false
                             viewModel.logout()
                         },
@@ -220,9 +277,3 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
         }
     }
 }
-
-
-
-
-
-

@@ -1,5 +1,6 @@
 package com.example.sanaescencia.view.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -7,7 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,11 +23,14 @@ import com.example.sanaescencia.model.PatientContinuity
 fun AdminDashboardScreen(
     boxes: List<BoxStatus>,
     patientContinuityList: List<PatientContinuity>,
-    onSendPromotion: (String) -> Unit
+    onSendPromotion: (String) -> Unit,
+    onUpdateBox: (BoxStatus) -> Unit
 ) {
     val occupiedBoxesCount = boxes.count { it.isOccupied }
-    val occupancyPercentage = (occupiedBoxesCount * 100) / 8
+    val occupancyPercentage = if (boxes.isNotEmpty()) (occupiedBoxesCount * 100) / boxes.size else 0
     val atRiskPatients = patientContinuityList.filter { it.isAtRiskOfDesertion }
+
+    var editingBox by remember { mutableStateOf<BoxStatus?>(null) }
 
     Column(
         modifier = Modifier
@@ -47,7 +51,7 @@ fun AdminDashboardScreen(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Control de 8 Boxes Presenciales & Control de Deserción",
+                text = "Control de los 8 Boxes Presenciales & Control de Deserción",
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.Gray,
                 textAlign = TextAlign.Center
@@ -69,7 +73,7 @@ fun AdminDashboardScreen(
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text("Ocupación de Boxes", style = MaterialTheme.typography.labelMedium)
                     Text("$occupancyPercentage%", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("$occupiedBoxesCount de 8 boxes en uso", style = MaterialTheme.typography.bodySmall)
+                    Text("$occupiedBoxesCount de ${boxes.size} boxes en uso", style = MaterialTheme.typography.bodySmall)
                 }
             }
 
@@ -90,12 +94,12 @@ fun AdminDashboardScreen(
 
         // Ocupación de los 8 Boxes (Caupolicán 220, Los Vilos)
         Text(
-            text = "Estado en Vivo de los 8 Boxes (Los Vilos)",
+            text = "Gestión y Ocupación de los 8 Boxes (Los Vilos)",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "Planificación y asignación de infraestructura física",
+            text = "Toca cualquier box para configurar su ocupación, especialidad y paciente",
             style = MaterialTheme.typography.bodySmall,
             color = Color.Gray
         )
@@ -110,7 +114,9 @@ fun AdminDashboardScreen(
                 ) {
                     rowBoxes.forEach { box ->
                         Card(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { editingBox = box },
                             colors = CardDefaults.cardColors(
                                 containerColor = if (box.isOccupied) Color(0xFFFFEBEE) else Color(0xFFE8F5E9)
                             ),
@@ -140,7 +146,7 @@ fun AdminDashboardScreen(
                                     Text("Especialidad: ${box.assignedSpecialty ?: "General"}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                                     Text("Paciente: ${box.currentPatient ?: "Asignado"}", style = MaterialTheme.typography.bodySmall)
                                 } else {
-                                    Text("Espacio disponible para agendamiento", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                    Text("Toca para asignar box", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                                 }
                             }
                         }
@@ -215,5 +221,97 @@ fun AdminDashboardScreen(
                 }
             }
         }
+    }
+
+    // Diálogo de Configuración de Box por el Administrador
+    editingBox?.let { box ->
+        var boxName by remember { mutableStateOf(box.boxName) }
+        var isOccupied by remember { mutableStateOf(box.isOccupied) }
+        var assignedSpecialty by remember { mutableStateOf(box.assignedSpecialty ?: "") }
+        var currentPatient by remember { mutableStateOf(box.currentPatient ?: "") }
+        var nextSchedule by remember { mutableStateOf(box.nextSchedule) }
+
+        AlertDialog(
+            onDismissRequest = { editingBox = null },
+            title = { Text("Configurar ${box.boxName}", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = boxName,
+                        onValueChange = { boxName = it },
+                        label = { Text("Nombre del Box") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("¿Ocupado?", fontWeight = FontWeight.SemiBold)
+                        Switch(
+                            checked = isOccupied,
+                            onCheckedChange = { isOccupied = it }
+                        )
+                    }
+
+                    OutlinedTextField(
+                        value = assignedSpecialty,
+                        onValueChange = { assignedSpecialty = it },
+                        label = { Text("Especialidad Asignada") },
+                        placeholder = { Text("Psicología Infanto-Juvenil") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    OutlinedTextField(
+                        value = currentPatient,
+                        onValueChange = { currentPatient = it },
+                        label = { Text("Paciente Asignado") },
+                        placeholder = { Text("Felipe Olguin") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    OutlinedTextField(
+                        value = nextSchedule,
+                        onValueChange = { nextSchedule = it },
+                        label = { Text("Estado / Horario") },
+                        placeholder = { Text("Ocupado hasta 16:00 hrs") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onUpdateBox(
+                            box.copy(
+                                boxName = boxName,
+                                isOccupied = isOccupied,
+                                assignedSpecialty = if (assignedSpecialty.isBlank()) null else assignedSpecialty,
+                                currentPatient = if (currentPatient.isBlank()) null else currentPatient,
+                                nextSchedule = nextSchedule
+                            )
+                        )
+                        editingBox = null
+                    }
+                ) {
+                    Text("Guardar Cambios")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingBox = null }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }
