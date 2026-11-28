@@ -22,6 +22,16 @@ class SanaesenciaViewModel : ViewModel() {
     val boxes: StateFlow<List<BoxStatus>> = SanaesenciaRepository.boxes
     val patientContinuityList: StateFlow<List<PatientContinuity>> = SanaesenciaRepository.patientContinuityList
     val predictiveAlerts: StateFlow<List<PredictiveAlert>> = SanaesenciaRepository.predictiveAlerts
+    val therapistSchedules: StateFlow<Map<String, List<String>>> = SanaesenciaRepository.therapistSchedules
+    val therapistWorkingDays: StateFlow<Map<String, List<String>>> = SanaesenciaRepository.therapistWorkingDays
+
+    fun updateTherapistSchedule(email: String, slots: List<String>) {
+        SanaesenciaRepository.updateTherapistSchedule(email, slots)
+    }
+
+    fun updateTherapistWorkingDays(email: String, days: List<String>) {
+        SanaesenciaRepository.updateTherapistWorkingDays(email, days)
+    }
 
     // Inicio de Sesión por Credenciales
     fun login(emailInput: String, passwordInput: String): Boolean {

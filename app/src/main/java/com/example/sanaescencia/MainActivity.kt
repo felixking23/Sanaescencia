@@ -4,15 +4,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sanaescencia.model.RoleType
 import com.example.sanaescencia.viewmodel.SanaesenciaViewModel
@@ -36,6 +43,7 @@ class MainActivity : ComponentActivity() {
 enum class NavTarget(val title: String, val icon: ImageVector) {
     INICIO("Inicio", Icons.Default.Home),
     CATALOGO("Catálogo", Icons.Default.Storefront),
+    HORAS("Horas", Icons.Default.Schedule),
     USUARIOS("Usuarios", Icons.Default.Group),
     PERFIL("Perfil", Icons.Default.Person)
 }
@@ -45,6 +53,8 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
     val currentUser by viewModel.currentUser.collectAsState()
     val loginError by viewModel.loginError.collectAsState()
     val users by viewModel.users.collectAsState()
+    val therapistSchedules by viewModel.therapistSchedules.collectAsState()
+    val therapistWorkingDays by viewModel.therapistWorkingDays.collectAsState()
 
     var currentScreen by remember { mutableStateOf(NavTarget.INICIO) }
     var isCreatingUserAdmin by remember { mutableStateOf(false) }
@@ -118,7 +128,7 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                         val availableTabs = when (userRole) {
                             RoleType.PACIENTE -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.PERFIL)
                             RoleType.TERAPEUTA -> listOf(NavTarget.INICIO, NavTarget.PERFIL)
-                            RoleType.ADMINISTRACION -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.USUARIOS, NavTarget.PERFIL)
+                            RoleType.ADMINISTRACION -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.HORAS, NavTarget.USUARIOS, NavTarget.PERFIL)
                         }
 
                         availableTabs.forEach { tab ->
@@ -154,6 +164,18 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                     )
 
                     NavTarget.CATALOGO -> CatalogScreen()
+
+                    NavTarget.HORAS -> AdminHoursScreen(
+                        therapists = users,
+                        therapistSchedules = therapistSchedules,
+                        therapistWorkingDays = therapistWorkingDays,
+                        onUpdateSchedule = { email, slots ->
+                            viewModel.updateTherapistSchedule(email, slots)
+                        },
+                        onUpdateWorkingDays = { email, days ->
+                            viewModel.updateTherapistWorkingDays(email, days)
+                        }
+                    )
 
                     NavTarget.USUARIOS -> UsersManagementScreen(
                         users = users,
