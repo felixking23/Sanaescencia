@@ -293,7 +293,7 @@ fun CatalogScreen(viewModel: SanaesenciaViewModel = viewModel()) {
                             if (cardNumber.isBlank() || cardExpiry.isBlank() || cardCvv.isBlank() || cardName.isBlank()) {
                                 errorMessage = "Por favor completa todos los datos de la tarjeta."
                             } else {
-                                viewModel.clearCart()
+                                viewModel.recordPurchase()
                                 showCheckoutDialog = false
                                 showSuccessDialog = true
                             }

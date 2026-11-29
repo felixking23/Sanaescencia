@@ -44,9 +44,11 @@ class MainActivity : ComponentActivity() {
 enum class NavTarget(val title: String, val icon: ImageVector) {
     INICIO("Inicio", Icons.Default.Home),
     CATALOGO("Catálogo", Icons.Default.Storefront),
-    HORAS("Horas", Icons.Default.Schedule),
+    HORAS("Horas", Icons.Default.Event),
+    COMPRAS("Compras", Icons.Default.ShoppingBag),
     USUARIOS("Usuarios", Icons.Default.Group),
-    PERFIL("Perfil", Icons.Default.Person)
+    PERFIL("Perfil", Icons.Default.Person),
+    POSTS("Publicaciones", Icons.Default.Article)
 }
 
 @Composable
@@ -57,6 +59,7 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
     val appointments by viewModel.appointments.collectAsState()
     val boxes by viewModel.boxes.collectAsState()
     val patientContinuityList by viewModel.patientContinuityList.collectAsState()
+    val purchases by viewModel.purchases.collectAsState()
     val therapistSchedules by viewModel.therapistSchedules.collectAsState()
     val therapistWorkingDays by viewModel.therapistWorkingDays.collectAsState()
 
@@ -108,38 +111,41 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
         // App Principal con Barra de Navegación y Header
         Scaffold(
             topBar = {
-                TopRoleBar(
-                    currentUser = currentUser,
-                    onSwitchRole = { role ->
-                        viewModel.switchRole(role)
-                        isBookingWizardOpen = false
-                        activeBookingSpecialty = null
-                        isEditingOwnProfile = false
-                        currentScreen = when (role) {
-                            RoleType.PACIENTE -> NavTarget.INICIO
-                            RoleType.TERAPEUTA -> NavTarget.INICIO
-                            RoleType.ADMINISTRACION -> NavTarget.INICIO
+                if (currentScreen != NavTarget.POSTS) {
+                    TopRoleBar(
+                        currentUser = currentUser,
+                        onSwitchRole = { role ->
+                            viewModel.switchRole(role)
+                            isBookingWizardOpen = false
+                            activeBookingSpecialty = null
+                            isEditingOwnProfile = false
+                            currentScreen = when (role) {
+                                RoleType.PACIENTE -> NavTarget.INICIO
+                                RoleType.TERAPEUTA -> NavTarget.INICIO
+                                RoleType.ADMINISTRACION -> NavTarget.INICIO
+                            }
+                        },
+                        onLogout = {
+                            isBookingWizardOpen = false
+                            activeBookingSpecialty = null
+                            isEditingOwnProfile = false
+                            viewModel.logout()
                         }
-                    },
-                    onLogout = {
-                        isBookingWizardOpen = false
-                        activeBookingSpecialty = null
-                        isEditingOwnProfile = false
-                        viewModel.logout()
-                    }
-                )
+                    )
+                }
             },
             bottomBar = {
                 val hideBottomBar = (currentScreen == NavTarget.USUARIOS && (isCreatingUserAdmin || isEditingUserAdmin)) ||
-                        (currentScreen == NavTarget.PERFIL && isEditingOwnProfile)
+                        (currentScreen == NavTarget.PERFIL && isEditingOwnProfile) ||
+                        (currentScreen == NavTarget.POSTS)
 
                 if (!hideBottomBar) {
                     NavigationBar {
                         val userRole = currentUser?.role ?: RoleType.PACIENTE
                         val availableTabs = when (userRole) {
-                            RoleType.PACIENTE -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.HORAS, NavTarget.PERFIL)
+                            RoleType.PACIENTE -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.HORAS, NavTarget.COMPRAS, NavTarget.PERFIL)
                             RoleType.TERAPEUTA -> listOf(NavTarget.INICIO, NavTarget.PERFIL)
-                            RoleType.ADMINISTRACION -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.HORAS, NavTarget.USUARIOS, NavTarget.PERFIL)
+                            RoleType.ADMINISTRACION -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.USUARIOS, NavTarget.PERFIL)
                         }
 
                         availableTabs.forEach { tab ->
@@ -177,18 +183,26 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                                 boxes = boxes,
                                 patientContinuityList = patientContinuityList,
                                 onSendPromotion = { patientId -> viewModel.sendPromotionToPatient(patientId) },
-                                onUpdateBox = { box -> viewModel.updateBox(box) }
+                                onUpdateBox = { box -> viewModel.updateBox(box) },
+                                onNavigateToPosts = { currentScreen = NavTarget.POSTS }
                             )
                         } else {
                             HomeScreen(
                                 currentUser = currentUser,
                                 appointments = appointments,
-                                onNavigateToCatalog = { currentScreen = NavTarget.CATALOGO }
+                                onNavigateToCatalog = { currentScreen = NavTarget.CATALOGO },
+                                onNavigateToPosts = { currentScreen = NavTarget.POSTS }
                             )
                         }
                     }
 
                     NavTarget.CATALOGO -> CatalogScreen()
+
+                    NavTarget.COMPRAS -> PurchaseHistoryScreen(
+                        currentUser = currentUser,
+                        purchases = purchases,
+                        onNavigateToCatalog = { currentScreen = NavTarget.CATALOGO }
+                    )
 
                     NavTarget.HORAS -> {
                         if (currentUser?.role == RoleType.ADMINISTRACION) {
@@ -271,6 +285,10 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                         },
                         isEditingProfile = isEditingOwnProfile,
                         onEditingProfileChanged = { isEditingOwnProfile = it }
+                    )
+
+                    NavTarget.POSTS -> PostScreen(
+                        onBack = { currentScreen = NavTarget.INICIO }
                     )
                 }
             }

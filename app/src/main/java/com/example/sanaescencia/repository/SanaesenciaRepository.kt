@@ -150,6 +150,31 @@ object SanaesenciaRepository {
     )
     val predictiveAlerts: StateFlow<List<PredictiveAlert>> = _predictiveAlerts.asStateFlow()
 
+    // Historial de Compras en el Catálogo
+    private val _purchases = MutableStateFlow(
+        listOf(
+            PurchaseOrder(
+                id = "ord_101",
+                patientEmail = "paciente@sanaescencia.cl",
+                patientName = "Felipe Olguin",
+                items = listOf(
+                    PurchaseItem("p1", "Kit Bienestar Infantil", 24990, 1),
+                    PurchaseItem("p3", "Roll-on Calma Infanto-Juvenil", 8990, 1)
+                ),
+                totalAmount = 33980,
+                date = "12/05/2025",
+                timestamp = System.currentTimeMillis() - 86400000L * 3
+            )
+        )
+    )
+    val purchases: StateFlow<List<PurchaseOrder>> = _purchases.asStateFlow()
+
+    fun addPurchase(order: PurchaseOrder) {
+        val current = _purchases.value.toMutableList()
+        current.add(0, order)
+        _purchases.value = current
+    }
+
     // Métodos de acción
     fun addAppointment(newAppt: Appointment) {
         val current = _appointments.value.toMutableList()

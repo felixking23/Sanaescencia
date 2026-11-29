@@ -26,7 +26,8 @@ import com.example.sanaescencia.view.components.GpsLocationCard
 fun HomeScreen(
     currentUser: AuthUser?,
     appointments: List<Appointment>,
-    onNavigateToCatalog: () -> Unit
+    onNavigateToCatalog: () -> Unit,
+    onNavigateToPosts: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -131,16 +132,16 @@ fun HomeScreen(
                 // Tarjeta Ubicación GPS Sede Los Vilos
                 GpsLocationCard()
 
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Text(
+                    text = "Acciones Rápidas",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
                 if (currentUser?.role == RoleType.PACIENTE) {
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Text(
-                        text = "Acciones Rápidas",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-
                     Button(
                         onClick = onNavigateToCatalog,
                         modifier = Modifier
@@ -151,6 +152,23 @@ fun HomeScreen(
                         Icon(Icons.Default.Storefront, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Explorar Catálogo de Productos Naturales", fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                if (currentUser?.role == RoleType.ADMINISTRACION) {
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Button(
+                        onClick = onNavigateToPosts,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                    ) {
+                        Icon(Icons.Default.Article, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Gestión de Comunicados y Noticias", fontWeight = FontWeight.Bold)
                     }
                 }
             }

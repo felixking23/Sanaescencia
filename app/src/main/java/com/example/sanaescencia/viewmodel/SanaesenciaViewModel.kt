@@ -6,6 +6,9 @@ import com.example.sanaescencia.repository.SanaesenciaRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class SanaesenciaViewModel : ViewModel() {
 
@@ -22,6 +25,7 @@ class SanaesenciaViewModel : ViewModel() {
     val boxes: StateFlow<List<BoxStatus>> = SanaesenciaRepository.boxes
     val patientContinuityList: StateFlow<List<PatientContinuity>> = SanaesenciaRepository.patientContinuityList
     val predictiveAlerts: StateFlow<List<PredictiveAlert>> = SanaesenciaRepository.predictiveAlerts
+    val purchases: StateFlow<List<PurchaseOrder>> = SanaesenciaRepository.purchases
     val therapistSchedules: StateFlow<Map<String, List<String>>> = SanaesenciaRepository.therapistSchedules
     val therapistWorkingDays: StateFlow<Map<String, List<String>>> = SanaesenciaRepository.therapistWorkingDays
 
@@ -217,6 +221,45 @@ class SanaesenciaViewModel : ViewModel() {
             total += ((specialtyPrice ?: productPrice ?: 0) * qty)
         }
         return total
+    }
+
+    fun recordPurchase() {
+        val user = _currentUser.value
+        val itemsList = mutableListOf<PurchaseItem>()
+        var total = 0
+
+        cartItems.value.forEach { (id, qty) ->
+            val spec = specialties.value.find { it.id == id }
+            val prod = products.value.find { it.id == id }
+
+            val name = spec?.name ?: prod?.name ?: "Producto/Servicio"
+            val price = spec?.price ?: prod?.price ?: 0
+            total += (price * qty)
+
+            itemsList.add(
+                PurchaseItem(
+                    itemId = id,
+                    name = name,
+                    price = price,
+                    quantity = qty
+                )
+            )
+        }
+
+        if (itemsList.isNotEmpty()) {
+            val dateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+            val order = PurchaseOrder(
+                id = "ord_${System.currentTimeMillis()}",
+                patientEmail = user?.email ?: "paciente@sanaescencia.cl",
+                patientName = user?.name ?: "Cliente Registrado",
+                items = itemsList,
+                totalAmount = total,
+                date = dateStr,
+                timestamp = System.currentTimeMillis()
+            )
+            SanaesenciaRepository.addPurchase(order)
+            clearCart()
+        }
     }
 
     fun addProduct(name: String, type: ProductType, price: Int, description: String, volume: String) {

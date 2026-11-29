@@ -111,6 +111,23 @@ data class PredictiveAlert(
     val isDismissed: Boolean = false
 )
 
+data class PurchaseItem(
+    val itemId: String,
+    val name: String,
+    val price: Int,
+    val quantity: Int
+)
+
+data class PurchaseOrder(
+    val id: String,
+    val patientEmail: String,
+    val patientName: String,
+    val items: List<PurchaseItem>,
+    val totalAmount: Int,
+    val date: String,
+    val timestamp: Long = System.currentTimeMillis()
+)
+
 fun formatRut(rawInput: String): String {
     val cleaned = rawInput.filter { it.isDigit() || it == 'k' || it == 'K' }
     if (cleaned.isEmpty()) return ""
