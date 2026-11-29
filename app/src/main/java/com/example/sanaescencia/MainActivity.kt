@@ -4,15 +4,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sanaescencia.model.RoleType
 import com.example.sanaescencia.model.Specialty
@@ -38,7 +45,6 @@ enum class NavTarget(val title: String, val icon: ImageVector) {
     INICIO("Inicio", Icons.Default.Home),
     CATALOGO("Catálogo", Icons.Default.Storefront),
     HORAS("Horas", Icons.Default.Event),
-    COMPRAS("Compras", Icons.Default.Receipt),
     USUARIOS("Usuarios", Icons.Default.Group),
     PERFIL("Perfil", Icons.Default.Person),
     POSTS("Publicaciones", Icons.Default.Article)
@@ -52,7 +58,6 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
     val appointments by viewModel.appointments.collectAsState()
     val boxes by viewModel.boxes.collectAsState()
     val patientContinuityList by viewModel.patientContinuityList.collectAsState()
-    val purchases by viewModel.purchases.collectAsState()
 
     var currentScreen by remember { mutableStateOf(NavTarget.INICIO) }
     var isBookingWizardOpen by remember { mutableStateOf(false) }
@@ -136,7 +141,7 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                         val availableTabs = when (userRole) {
                             RoleType.PACIENTE -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.HORAS, NavTarget.COMPRAS, NavTarget.PERFIL)
                             RoleType.TERAPEUTA -> listOf(NavTarget.INICIO, NavTarget.PERFIL)
-                            RoleType.ADMINISTRACION -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.COMPRAS, NavTarget.USUARIOS, NavTarget.PERFIL)
+                            RoleType.ADMINISTRACION -> listOf(NavTarget.INICIO, NavTarget.CATALOGO, NavTarget.USUARIOS, NavTarget.PERFIL)
                         }
 
                         availableTabs.forEach { tab ->
@@ -196,28 +201,42 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
                     )
 
                     NavTarget.HORAS -> {
-                        if (isBookingWizardOpen) {
-                            BookingScreen(
-                                preselectedSpecialty = activeBookingSpecialty,
-                                boxes = boxes,
-                                onBookSuccess = { specialty, date, timeSlot, modality, boxNumber, timestamp ->
-                                    viewModel.bookAppointment(specialty, date, timeSlot, modality, boxNumber, timestamp)
-                                    isBookingWizardOpen = false
-                                    activeBookingSpecialty = null
+                        if (currentUser?.role == RoleType.ADMINISTRACION) {
+                            AdminHoursScreen(
+                                therapists = users,
+                                therapistSchedules = therapistSchedules,
+                                therapistWorkingDays = therapistWorkingDays,
+                                onUpdateSchedule = { email, slots ->
+                                    viewModel.updateTherapistSchedule(email, slots)
+                                },
+                                onUpdateWorkingDays = { email, days ->
+                                    viewModel.updateTherapistWorkingDays(email, days)
                                 }
                             )
                         } else {
-                            HorasScreen(
-                                currentUser = currentUser,
-                                appointments = appointments,
-                                onStartBooking = {
-                                    activeBookingSpecialty = null
-                                    isBookingWizardOpen = true
-                                },
-                                onCancelAppointment = { apptId ->
-                                    viewModel.cancelAppointment(apptId)
-                                }
-                            )
+                            if (isBookingWizardOpen) {
+                                BookingScreen(
+                                    preselectedSpecialty = activeBookingSpecialty,
+                                    boxes = boxes,
+                                    onBookSuccess = { specialty, date, timeSlot, modality, boxNumber, timestamp ->
+                                        viewModel.bookAppointment(specialty, date, timeSlot, modality, boxNumber, timestamp)
+                                        isBookingWizardOpen = false
+                                        activeBookingSpecialty = null
+                                    }
+                                )
+                            } else {
+                                HorasScreen(
+                                    currentUser = currentUser,
+                                    appointments = appointments,
+                                    onStartBooking = {
+                                        activeBookingSpecialty = null
+                                        isBookingWizardOpen = true
+                                    },
+                                    onCancelAppointment = { apptId ->
+                                        viewModel.cancelAppointment(apptId)
+                                    }
+                                )
+                            }
                         }
                     }
 

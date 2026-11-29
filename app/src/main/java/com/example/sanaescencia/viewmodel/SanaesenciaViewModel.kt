@@ -1,13 +1,11 @@
 package com.example.sanaescencia.viewmodel
 
-import android.text.format.DateFormat
 import androidx.lifecycle.ViewModel
 import com.example.sanaescencia.model.*
 import com.example.sanaescencia.repository.SanaesenciaRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.Date
 
 class SanaesenciaViewModel : ViewModel() {
 
@@ -24,7 +22,6 @@ class SanaesenciaViewModel : ViewModel() {
     val boxes: StateFlow<List<BoxStatus>> = SanaesenciaRepository.boxes
     val patientContinuityList: StateFlow<List<PatientContinuity>> = SanaesenciaRepository.patientContinuityList
     val predictiveAlerts: StateFlow<List<PredictiveAlert>> = SanaesenciaRepository.predictiveAlerts
-    val purchases: StateFlow<List<PurchaseOrder>> = SanaesenciaRepository.purchases
 
     // Inicio de Sesión por Credenciales
     fun login(emailInput: String, passwordInput: String): Boolean {
@@ -176,39 +173,6 @@ class SanaesenciaViewModel : ViewModel() {
 
     fun dismissAlert(alertId: String) {
         SanaesenciaRepository.dismissAlert(alertId)
-    }
-
-    fun recordPurchase() {
-        val user = _currentUser.value ?: return
-        val currentCart = cartItems.value
-        if (currentCart.isEmpty()) return
-
-        val purchasedItems = mutableListOf<PurchaseItem>()
-        var total = 0
-
-        currentCart.forEach { (id, qty) ->
-            val specialty = specialties.value.find { it.id == id }
-            val product = products.value.find { it.id == id }
-            val name = specialty?.name ?: product?.name ?: "Ítem Catálogo"
-            val price = specialty?.price ?: product?.price ?: 0
-            purchasedItems.add(PurchaseItem(itemId = id, name = name, price = price, quantity = qty))
-            total += price * qty
-        }
-
-        val dateFormat = DateFormat.format("dd/MM/yyyy", Date()).toString()
-
-        val newOrder = PurchaseOrder(
-            id = "ord_${System.currentTimeMillis()}",
-            patientEmail = user.email,
-            patientName = user.name,
-            items = purchasedItems,
-            totalAmount = total,
-            date = dateFormat,
-            timestamp = System.currentTimeMillis()
-        )
-
-        SanaesenciaRepository.addPurchase(newOrder)
-        clearCart()
     }
 
     val cartItems: StateFlow<Map<String, Int>> = SanaesenciaRepository.cartItems

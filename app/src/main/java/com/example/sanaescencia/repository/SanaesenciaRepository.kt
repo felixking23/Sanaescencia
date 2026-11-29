@@ -35,8 +35,25 @@ object SanaesenciaRepository {
             phone = "+56 9 5555 4444",
             role = RoleType.TERAPEUTA,
             detail = "Especialista en Psicología Infanto-Juvenil"
+        ),
+        AuthUser(
+            email = "roberto.silva@sanaescencia.cl",
+            passwordHash = "123456",
+            name = "Lic. Roberto Silva",
+            rut = "14.220.915-8",
+            phone = "+56 9 6666 7777",
+            role = RoleType.TERAPEUTA,
+            detail = "Especialista en Terapia Ocupacional"
+        ),
+        AuthUser(
+            email = "javiera.morales@sanaescencia.cl",
+            passwordHash = "123456",
+            name = "Lic. Javiera Morales",
+            rut = "17.104.382-1",
+            phone = "+56 9 8888 9999",
+            role = RoleType.TERAPEUTA,
+            detail = "Especialista en Fonoaudiología Integrativa"
         )
-
     )
 
     private val _users = MutableStateFlow(demoUsers)
@@ -226,6 +243,38 @@ object SanaesenciaRepository {
 
     fun dismissAlert(alertId: String) {
         _predictiveAlerts.value = _predictiveAlerts.value.filter { it.id != alertId }
+    }
+
+    // Horarios Asignados por Terapeuta (Email -> Lista de Horarios)
+    private val _therapistSchedules = MutableStateFlow<Map<String, List<String>>>(
+        mapOf(
+            "terapeuta@sanaescencia.cl" to listOf("09:00 hrs", "10:00 hrs", "11:00 hrs", "15:00 hrs", "16:00 hrs"),
+            "roberto.silva@sanaescencia.cl" to listOf("10:00 hrs", "11:00 hrs", "12:00 hrs", "16:00 hrs", "17:00 hrs"),
+            "javiera.morales@sanaescencia.cl" to listOf("09:00 hrs", "11:00 hrs", "14:00 hrs", "15:00 hrs")
+        )
+    )
+    val therapistSchedules: StateFlow<Map<String, List<String>>> = _therapistSchedules.asStateFlow()
+
+    fun updateTherapistSchedule(email: String, slots: List<String>) {
+        val current = _therapistSchedules.value.toMutableMap()
+        current[email] = slots
+        _therapistSchedules.value = current
+    }
+
+    // Días Laborales Asignados por Terapeuta (Email -> Lista de Días)
+    private val _therapistWorkingDays = MutableStateFlow<Map<String, List<String>>>(
+        mapOf(
+            "terapeuta@sanaescencia.cl" to listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes"),
+            "roberto.silva@sanaescencia.cl" to listOf("Lunes", "Miércoles", "Viernes"),
+            "javiera.morales@sanaescencia.cl" to listOf("Martes", "Jueves", "Sábado")
+        )
+    )
+    val therapistWorkingDays: StateFlow<Map<String, List<String>>> = _therapistWorkingDays.asStateFlow()
+
+    fun updateTherapistWorkingDays(email: String, days: List<String>) {
+        val current = _therapistWorkingDays.value.toMutableMap()
+        current[email] = days
+        _therapistWorkingDays.value = current
     }
 
     private val _cartItems = MutableStateFlow<Map<String, Int>>(emptyMap())
