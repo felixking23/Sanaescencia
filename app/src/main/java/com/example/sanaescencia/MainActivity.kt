@@ -45,6 +45,7 @@ enum class NavTarget(val title: String, val icon: ImageVector) {
     INICIO("Inicio", Icons.Default.Home),
     CATALOGO("Catálogo", Icons.Default.Storefront),
     HORAS("Horas", Icons.Default.Event),
+    COMPRAS("Compras", Icons.Default.ShoppingBag),
     USUARIOS("Usuarios", Icons.Default.Group),
     PERFIL("Perfil", Icons.Default.Person),
     POSTS("Publicaciones", Icons.Default.Article)
@@ -58,6 +59,9 @@ fun SanaesenciaApp(viewModel: SanaesenciaViewModel = viewModel()) {
     val appointments by viewModel.appointments.collectAsState()
     val boxes by viewModel.boxes.collectAsState()
     val patientContinuityList by viewModel.patientContinuityList.collectAsState()
+    val purchases by viewModel.purchases.collectAsState()
+    val therapistSchedules by viewModel.therapistSchedules.collectAsState()
+    val therapistWorkingDays by viewModel.therapistWorkingDays.collectAsState()
 
     var currentScreen by remember { mutableStateOf(NavTarget.INICIO) }
     var isBookingWizardOpen by remember { mutableStateOf(false) }
